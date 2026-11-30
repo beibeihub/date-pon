@@ -1,0 +1,721 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Date-pon</title>
+<meta name="description" content="A paper capsule machine for couples: turn the crank, get three date stickers, send the plan as a postcard.">
+<meta name="theme-color" content="#E7E3F4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1D1B29" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Date-pon">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta property="og:title" content="Date-pon">
+<meta property="og:description" content="Turn the crank, get three date stickers, send the plan as a postcard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=DM+Mono:wght@400;500&family=Hanken+Grotesk:wght@400;500;700&family=Caveat:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, playful but calm: stationery on a desk
+   IDEA a paper-craft capsule machine that dispenses die-cut date stickers
+   PICTURE the machine itself, cranked live; then the sticker sheet and a postcard
+   COLOUR lilac paper, card stock, periwinkle stamp ink, pen-black; sticker fills fixed
+   TYPE Young Serif titles + Hanken Grotesk text, DM Mono for labels and stamps
+   LAYOUT one centred column on phones; machine beside its tray on laptops */
+:root{color-scheme:light dark;--paper:light-dark(#E7E3F4,#1D1B29);--card:light-dark(#FBFAFE,#2A2838);--wash:light-dark(#C9C4E4,#3A3756);--wash2:light-dark(#DAD5EE,#302D47);--well:light-dark(#EEEBF8,#24223A);--stamp:light-dark(#3E46A0,#AEB4FF);--chute:light-dark(#2C3380,#15142A);--ink:light-dark(#1C1B22,#EEECF8);--muted:light-dark(#4A4858,#B9B5CC);--rule:light-dark(#C4BEDF,#4A4666);--line:light-dark(#BDB6DA,#14121D);--on-stamp:light-dark(#FBFAFE,#1D1B29)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 'Hanken Grotesk',system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+.grain{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;opacity:.1;mix-blend-mode:multiply;z-index:20}
+.wrap{max-width:460px;margin:0 auto;padding-top:max(20px,env(safe-area-inset-top,0px));padding-bottom:max(40px,calc(env(safe-area-inset-bottom,0px) + 24px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap.wide{max-width:940px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px 16px;flex-wrap:wrap;padding-bottom:18px}
+.brand{font:400 24px/1 'Young Serif',Georgia,serif;background:none;border:0;padding:6px 0}
+.steps{display:flex;gap:4px 12px;flex-wrap:wrap;font:400 12px 'DM Mono',monospace;color:var(--muted)}
+.steps span.on{color:var(--stamp);font-weight:500;text-decoration:underline;text-underline-offset:4px}
+.mono,.label{font-family:'DM Mono',monospace}
+.label{font-size:12px;letter-spacing:.06em;color:var(--stamp)}
+h1{font:400 clamp(30px,6vw,36px)/1.06 'Young Serif',Georgia,serif;margin:0;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:6px 0 0;font-size:15px}
+.stack{display:flex;flex-direction:column;gap:16px}
+.card{background:var(--card);box-shadow:0 1px 0 var(--line),0 6px 14px rgba(28,27,34,.08)}
+.tilt{transform:rotate(-.6deg)}
+.field{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:4px;padding:0 14px;height:52px;box-shadow:0 0 0 1.5px var(--ink)}
+.field input{border:0;background:transparent;font-size:16px;flex:1;outline:0;height:100%}
+.field:focus-within{box-shadow:0 0 0 2.5px var(--stamp)}
+.list{display:flex;flex-direction:column;background:var(--card);border-radius:4px;box-shadow:0 6px 14px rgba(28,27,34,.1)}
+.opt{display:flex;flex-direction:column;gap:2px;text-align:left;padding:13px 16px;background:none;border:0;border-top:1.5px dashed var(--rule)}
+.opt:first-child{border-top:0}
+.opt:hover,.opt.sel{background:var(--well)}
+.opt.sel{box-shadow:inset 3px 0 0 var(--stamp)}
+.opt b{font-weight:700}
+.opt small{font:400 11px 'DM Mono',monospace;color:var(--stamp);letter-spacing:.04em}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.chip{height:46px;padding:0 14px;border-radius:4px;border:1.5px solid var(--stamp);background:transparent;color:var(--stamp);font:400 13px 'DM Mono',monospace;white-space:nowrap}
+.chip.round{border-radius:999px;height:42px}
+.chip[aria-pressed=true]{background:var(--stamp);color:var(--on-stamp)}
+.chip:focus-visible,.btn:focus-visible,.btn2:focus-visible,.link:focus-visible,.crank:focus-visible,.cap:focus-visible{outline:2.5px solid var(--stamp);outline-offset:3px}
+.btn{display:block;width:100%;height:56px;border:0;border-radius:4px;background:var(--ink);color:var(--paper);font-weight:700;font-size:16px;text-align:center;text-decoration:none;line-height:56px}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn2{display:block;width:100%;height:56px;border:1.5px solid var(--ink);border-radius:4px;background:none;font:400 13px 'DM Mono',monospace;text-align:center}
+.btn:active:not(:disabled),.btn2:active{transform:translateY(1px)}
+.row{display:flex;gap:10px}
+.row>.btn2{flex:1}.row>.btn{flex:1.6}
+.link{background:none;border:0;padding:10px 0;font:400 12px 'DM Mono',monospace;color:var(--stamp);text-decoration:underline;text-underline-offset:3px}
+.sec{display:flex;flex-direction:column;gap:8px;border-top:1.5px dashed var(--rule);padding-top:14px}
+.form{padding:20px;display:flex;flex-direction:column;gap:16px}
+.check{display:flex;align-items:center;gap:12px;font-size:15px;cursor:pointer}
+.check input{width:20px;height:20px;accent-color:var(--stamp);margin:0}
+.note{font-size:13px;color:var(--muted);display:flex;gap:8px;align-items:center}
+/* machine */
+.machine{position:relative;width:300px;height:370px;margin:4px auto 0;flex:none}
+.globe{position:absolute;left:35px;top:0;width:230px;height:230px;border-radius:50%;background:var(--wash2);border:2.5px solid var(--stamp);overflow:hidden}
+.globe i{position:absolute;width:48px;height:48px;border-radius:50%;border:2px solid #3E46A0;background:linear-gradient(180deg,var(--c) 50%,#FBFAFE 50%)}
+.gloss{position:absolute;left:40px;top:30px;width:46px;height:18px;border-radius:50%;border-top:3px solid #FBFAFE;transform:rotate(-35deg)}
+.neck{position:absolute;left:100px;top:222px;width:100px;height:16px;background:var(--stamp);border-radius:3px}
+.body{position:absolute;left:0;top:234px;width:300px;height:120px;background:var(--card);border:2.5px solid var(--stamp);border-radius:12px;box-shadow:0 6px 14px rgba(28,27,34,.08)}
+.plate{position:absolute;left:16px;top:10px}
+.plate b{display:block;font:400 20px/1.1 'Young Serif',serif}
+.plate span{font:400 10px 'DM Mono',monospace;color:var(--stamp)}
+.chute{position:absolute;left:16px;bottom:10px;width:100px;height:50px;background:var(--chute);border-radius:8px;display:flex;align-items:center;justify-content:center}
+.cap{width:42px;height:42px;border-radius:50%;border:2px solid #FBFAFE;background:linear-gradient(180deg,var(--c) 50%,#FBFAFE 50%);padding:0}
+.crank{position:absolute;right:16px;top:14px;width:88px;height:88px;border-radius:50%;background:var(--paper);border:2.5px solid var(--stamp);display:flex;align-items:center;justify-content:center;padding:0}
+.crank:disabled{cursor:default}
+.arm{width:62px;height:16px;border-radius:8px;background:var(--stamp);position:relative;transition:transform .6s cubic-bezier(.3,1.4,.5,1)}
+.arm::after{content:"";position:absolute;right:-2px;top:-6px;width:20px;height:20px;border-radius:50%;background:var(--card);border:2.5px solid var(--stamp)}
+.crank:not(:disabled):hover .arm{transform:rotate(calc(var(--deg) + 12deg))!important}
+.base{position:absolute;left:20px;top:354px;width:260px;height:16px;background:var(--wash);border-radius:0 0 8px 8px}
+.hint{text-align:center;font:400 12px 'DM Mono',monospace;color:var(--stamp);min-height:18px}
+/* stickers */
+.stk{display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 0 0 var(--bw,5px) #FFFFFF,0 3px 10px rgba(28,27,34,.22)}
+.stk.eat{border-radius:50%;background:#C9C4E4}
+.stk.do{border-radius:28%;background:#3E46A0}
+.stk.sweet{border-radius:999px 999px 28% 28%;background:#A9AEDD}
+.stk svg{fill:none;stroke:#1C1B22;stroke-linecap:round;stroke-linejoin:round}
+.stk.do svg{stroke:#FBFAFE}
+.tray{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.slot{height:104px;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:6px;text-align:center}
+.slot.empty{border:1.5px dashed var(--rule)}
+.slot.full{background:var(--card);box-shadow:0 1px 0 var(--line)}
+.slot b{font-size:12px;line-height:1.15}
+.slot .q{font:400 22px 'Young Serif',serif;color:var(--muted)}
+.spin{display:flex;flex-direction:column;gap:14px}
+/* opened capsule */
+.open{position:fixed;inset:0;z-index:10;background:color-mix(in srgb,var(--paper) 96%,transparent);overflow-y:auto;padding:max(28px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 28px max(16px,env(safe-area-inset-left,0px))}
+.open .inner{max-width:420px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:16px}
+.burst{position:relative;width:300px;max-width:100%;height:270px;display:flex;align-items:center;justify-content:center}
+.half{position:absolute;width:96px;height:48px;border:2px solid #3E46A0}
+.half.t{left:6px;top:6px;border-radius:96px 96px 0 0;background:var(--c);transform:rotate(-28deg)}
+.half.b{right:6px;bottom:10px;border-radius:0 0 96px 96px;background:#FBFAFE;transform:rotate(22deg)}
+.big{width:200px;height:200px;--bw:9px;flex-direction:column;gap:6px;transform:rotate(-4deg);color:#1C1B22}
+.big.do{color:#FBFAFE}
+.big .k{font:400 11px 'DM Mono',monospace;letter-spacing:.08em}
+.big .n{font:400 22px/1.05 'Young Serif',serif;text-align:center;padding:0 18px}
+.detail{align-self:stretch;padding:14px 16px}
+.detail b{display:block;font-size:18px;line-height:1.25}
+.detail span{font-size:14px;color:var(--muted)}
+/* sheet */
+.sheet{padding:18px 16px 20px;position:relative;display:flex;flex-direction:column;gap:14px}
+.sheethead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;padding-right:70px}
+.sheethead b{font:400 28px/1 'Young Serif',serif}
+.srow{display:flex;gap:16px;align-items:center;background:var(--well);border-radius:10px;padding:14px}
+.srow .stk{width:72px;height:72px;box-shadow:0 0 0 5px #FFFFFF,0 0 0 7px var(--well),0 0 0 8px var(--rule)}
+.srow b{display:block;font-size:17px;line-height:1.2}
+.srow span{font-size:13px;color:var(--muted)}
+.total{display:flex;justify-content:space-between;gap:10px;font:400 12px 'DM Mono',monospace;border-top:1.5px dashed var(--rule);padding-top:12px}
+.stamp{position:absolute;right:10px;top:-22px;width:84px;height:84px;border-radius:50%;border:3px solid var(--stamp);color:var(--stamp);display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(-14deg);opacity:.85;font:400 11px/1.1 'DM Mono',monospace;text-align:center}
+.stamp b{font-size:24px;font-weight:500}
+.nights{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:8px}
+.nights .chip{height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2;font-size:11px;padding:0 6px}
+.nights .chip b{font-size:17px;font-weight:500}
+/* postcard */
+.post{position:relative;display:flex;gap:14px;padding:18px;min-height:250px;transform:rotate(-1.5deg)}
+.post .msg{flex:1.1;display:flex;flex-direction:column;gap:8px}
+.post .msg p{margin:0;font:400 19px/1.2 'Young Serif',serif}
+.post .hand{font:500 22px/1.05 'Caveat',cursive;margin-top:auto}
+.post .addr{flex:1;display:flex;flex-direction:column;gap:8px;border-left:1.5px solid var(--rule);padding-left:14px}
+.postage{align-self:flex-end;width:62px;height:74px;padding:4px;border:2px dotted var(--rule);background:var(--card)}
+.postage div{width:100%;height:100%;background:var(--wash);display:flex;align-items:center;justify-content:center}
+.addr input{border:0;border-bottom:1px solid var(--rule);background:transparent;font:500 26px/1.2 'Caveat',cursive;width:100%;outline:0;padding:0}
+.addr input:focus{border-bottom-color:var(--stamp)}
+.mark{position:absolute;left:44%;top:40%;width:92px;height:92px;border-radius:50%;border:2.5px solid var(--stamp);color:var(--stamp);display:flex;flex-direction:column;align-items:center;justify-content:center;transform:rotate(-16deg);opacity:.75;font:400 10px/1.15 'DM Mono',monospace;text-align:center;pointer-events:none}
+.mark b{font-size:15px;font-weight:500}
+.plan{white-space:pre-wrap;font:400 13px/1.6 'DM Mono',monospace;padding:14px 16px;margin:0;overflow-x:auto}
+.status{font:400 12px 'DM Mono',monospace;color:var(--stamp);min-height:18px;text-align:center}
+@media(min-width:820px){.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:start}.split .stack{position:sticky;top:20px}}
+/* sharing */
+.cardbox{position:relative;width:100%;max-width:420px;aspect-ratio:1080/1350;margin:0 auto;background:var(--card);box-shadow:0 1px 0 var(--line),0 8px 18px rgba(28,27,34,.10)}
+.cardbox.story{aspect-ratio:1080/1920;max-width:330px}
+.cardbox img{display:block;width:100%;height:100%}
+.cardwait{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:400 12px 'DM Mono',monospace;color:var(--stamp)}
+.stamp.empty{border-style:dashed;opacity:.55}
+.thunk{animation:thunk .45s cubic-bezier(.2,1.5,.4,1)}
+@keyframes thunk{from{transform:scale(1.9) rotate(-30deg);opacity:0}to{transform:scale(1) rotate(-14deg);opacity:.85}}
+/* motion */
+.drop{animation:drop .55s cubic-bezier(.3,1.6,.5,1)}
+.wob{animation:wob 1.6s ease-in-out infinite}
+.pop{animation:pop .5s cubic-bezier(.2,1.5,.4,1)}
+.fade{animation:fade .25s ease-out}
+.stick{animation:stick .4s cubic-bezier(.2,1.5,.4,1)}
+@keyframes drop{from{transform:translateY(-70px)}to{transform:translateY(0)}}
+@keyframes wob{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+@keyframes pop{from{transform:scale(.25) rotate(-25deg);opacity:0}to{transform:scale(1) rotate(-4deg);opacity:1}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes stick{from{transform:scale(1.4) rotate(-8deg)}to{transform:scale(1) rotate(-5deg)}}
+@media(prefers-reduced-motion:reduce){.drop,.wob,.pop,.fade,.stick,.thunk{animation:none}.arm{transition:none}}
+</style>
+
+</head>
+<body>
+<svg class="grain" aria-hidden="true"><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="3" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 0.3  0 0 0 0 0.28  0 0 0 0 0.4  0 0 0 1 0"/></filter><rect width="100%" height="100%" filter="url(#grain)"/></svg>
+<div id="app"></div>
+
+<script>
+{
+const PLACES = [
+  ['Alberta Arts District','Portland, OR','neighborhood'],['Sellwood','Portland, OR','neighborhood'],['St. Johns','Portland, OR','neighborhood'],['Hawthorne','Portland, OR','neighborhood'],
+  ['Capitol Hill','Seattle, WA','neighborhood'],['Ballard','Seattle, WA','neighborhood'],['Fremont','Seattle, WA','neighborhood'],
+  ['Mission District','San Francisco, CA','neighborhood'],['Inner Sunset','San Francisco, CA','neighborhood'],['Temescal','Oakland, CA','neighborhood'],
+  ['Silver Lake','Los Angeles, CA','neighborhood'],['Highland Park','Los Angeles, CA','neighborhood'],['North Park','San Diego, CA','neighborhood'],
+  ['South Congress','Austin, TX','neighborhood'],['Bishop Arts','Dallas, TX','neighborhood'],['RiNo','Denver, CO','neighborhood'],
+  ['Logan Square','Chicago, IL','neighborhood'],['Andersonville','Chicago, IL','neighborhood'],['Northeast','Minneapolis, MN','neighborhood'],
+  ['Williamsburg','Brooklyn, NY','neighborhood'],['Astoria','Queens, NY','neighborhood'],['West Village','New York, NY','neighborhood'],
+  ['Fishtown','Philadelphia, PA','neighborhood'],['Jamaica Plain','Boston, MA','neighborhood'],['Old Fourth Ward','Atlanta, GA','neighborhood'],
+  ['East Nashville','Nashville, TN','neighborhood'],['Bywater','New Orleans, LA','neighborhood'],['Asheville','North Carolina','town'],
+  ['Burlington','Vermont','town'],['Ann Arbor','Michigan','town'],['Albertville','Alabama','town'],['Santa Fe','New Mexico','town'],
+  ['Mile End','Montréal, QC','neighborhood'],['Kensington Market','Toronto, ON','neighborhood'],['Mount Pleasant','Vancouver, BC','neighborhood'],
+  ['Peckham','London, UK','neighborhood'],['Stokes Croft','Bristol, UK','neighborhood'],['Leith','Edinburgh, UK','neighborhood'],
+  ['Fitzroy','Melbourne, VIC','neighborhood'],['Albert Park','Melbourne, VIC','neighborhood'],['Newtown','Sydney, NSW','neighborhood'],['Ponsonby','Auckland, NZ','neighborhood']
+];
+const KINDS = [
+  {key:'eat', label:'EAT', cap:'#C9C4E4', icon:'M3 11h18a9 9 0 0 1-18 0z M8 7c0-1.5 1.5-1.5 1.5-3 M12 7c0-1.5 1.5-1.5 1.5-3 M16 7c0-1.5 1.5-1.5 1.5-3'},
+  {key:'do', label:'DO', cap:'#3E46A0', icon:'M4 8h3l2-3h6l2 3h3v11H4z M12 16.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z'},
+  {key:'sweet', label:'SWEET', cap:'#A9AEDD', icon:'M7 10a5 5 0 0 1 10 0z M7 10l5 11 5-11'}
+];
+// [short, full idea, cost $, minutes, spend tier 0 free 1 under $50 2 treat, energies, where]
+const IDEAS = {
+  eat:[
+    ['Noodles for two','Noodle soup for two, one spoon rule',24,60,1,'sl ch','out'],
+    ['Chef’s choice','Let the kitchen choose. No peeking at the menu',70,90,2,'ch','out'],
+    ['Cart roulette','Food carts: each of you orders for the other, blind',20,45,1,'ch zo','out'],
+    ['Dumpling crawl','Three spots, one plate each, rank them on a napkin',30,90,1,'zo ch','out'],
+    ['Store picnic','Grocery-store picnic, $15 cap each, eat it outside',30,60,1,'ch sl','out'],
+    ['Counter seats','Sit at a counter and order whatever the cook recommends',45,75,1,'ch','out'],
+    ['Pantry chef','Cook only from what’s already in the kitchen',0,60,0,'ch sl','in'],
+    ['Mystery country','Cook a dish from a country neither of you has visited',25,120,1,'ch zo','in'],
+    ['Pancake dinner','Breakfast for dinner, eaten on the floor',8,45,0,'sl','in'],
+    ['Plated takeout','Takeout, plated like a tasting menu with tiny portions',40,60,1,'sl ch','in']
+  ],
+  do:[
+    ['Photo booth','Photo booth, four strips, four themes',12,30,1,'zo ch','out'],
+    ['Book swap','Pick each other a used paperback, $5 limit',10,45,1,'ch sl','out'],
+    ['Bad portraits','Draw each other badly, swap at the end',0,30,0,'ch sl','both'],
+    ['Mini golf','Mini golf. Loser plans the next date',24,60,1,'zo','out'],
+    ['Thrift fits','$15 thrift outfits for each other, then wear them out',30,60,1,'zo','out'],
+    ['Open mic','Open mic night, rate every act on a napkin',10,90,1,'ch','out'],
+    ['New street','Walk a street neither of you has ever been down',0,60,0,'ch sl','out'],
+    ['Live show','Buy tickets to whatever is playing tonight',80,150,2,'zo ch','out'],
+    ['Blanket fort','Build a fort, watch a movie from the year you met',0,120,0,'sl','in'],
+    ['36 questions','Take turns with the 36 questions, no phones',0,60,0,'ch sl','in'],
+    ['Learn a dance','Follow a dance tutorial until you can both do it',0,45,0,'zo','in'],
+    ['Puzzle race','Split a puzzle in half and race to finish your side',15,90,1,'sl ch','in']
+  ],
+  sweet:[
+    ['Weird scoop','Split the strangest ice cream flavor on the board',9,20,1,'sl ch zo','out'],
+    ['Pastry judge','One pastry each, judged on looks only',10,20,1,'sl ch','out'],
+    ['Cocoa walk','Hot chocolate, carried to the best view nearby',8,40,1,'ch sl','out'],
+    ['Big dessert','Split the most dramatic dessert on any menu',18,30,1,'ch','out'],
+    ['Candy trade','$5 each at a candy shop, then trade half',10,20,1,'zo','out'],
+    ['Late donuts','Find the latest-open donut shop in the area',8,30,1,'zo','out'],
+    ['Mug cakes','Microwave mug cakes, decorated competitively',0,20,0,'zo ch','in'],
+    ['Freezer sundae','A sundae bar from whatever is in the freezer',0,20,0,'sl','in'],
+    ['Mocktail swap','Invent a drink for each other and name it',10,20,1,'ch','in']
+  ]
+};
+const DIST = {walk:'walking',ride:'a short ride',trip:'a day trip'};
+const RESET_SPIN = () => ({phase:'idle', step:0, cur:[null,null,null], respun:[false,false,false], kept:[], turns:0});
+
+const load = () => { try { return JSON.parse(localStorage.getItem('datepon') || '{}'); } catch (e) { return {}; } };
+const saved = load();
+let S = Object.assign({
+  view: 'place', place: null, query: '', dist: 'ride',
+  spend: 1, energy: 'ch', where: 'out', skipDone: false, history: [],
+  night: 0, to: '', copied: '', fmt: 'portrait', stamps: {}
+}, saved, {spin: RESET_SPIN(), copied: ''});
+if (window.claude?.hot?.data?.S) S = window.claude.hot.data.S;
+if (!S.spin) S.spin = RESET_SPIN();
+if (S.place && S.view === 'place' && !window.claude?.hot?.data?.S) S.view = 'order';
+const persist = () => { try { localStorage.setItem('datepon', JSON.stringify({place:S.place, dist:S.dist, spend:S.spend, energy:S.energy, where:S.where, skipDone:S.skipDone, history:S.history.slice(-80), to:S.to})); } catch (e) {} };
+window.claude?.hot?.snapshot?.(() => ({S}));
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const icon = (k, size, w) => `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" stroke-width="${w}"><path d="${KINDS.find(x=>x.key===k).icon}"/></svg>`;
+const sticker = (k, size, cls='') => `<div class="stk ${k} ${cls}" style="width:${size}px;height:${size}px">${icon(k, Math.round(size*.46), 1.8)}</div>`;
+const short = p => p ? p.name.split(' ')[0] === 'St.' ? p.name : p.name.replace(/ (Arts District|District|Market)$/,'') : 'here';
+const money = n => n === 0 ? 'free' : '~$' + n;
+const hrs = m => { if (m < 60) return m + ' min'; const h = Math.round(m/30)/2; return String(h).replace('.5','½') + (h > 1 ? ' hrs' : ' hr'); };
+const app = document.getElementById('app');
+
+function pool(kindIdx){
+  const k = KINDS[kindIdx].key;
+  const used = S.spin.cur.filter(Boolean);
+  const list = IDEAS[k].map((x,i)=>ideaAt(k,i));
+  const fit = list.filter(x => x.tier <= S.spend && (S.spend > 0 || x.tier === 0) && x.en.includes(S.energy) && (x.where === 'both' || x.where === S.where) && !(S.skipDone && S.history.includes(x.id)));
+  const loose = list.filter(x => x.tier <= Math.max(S.spend,1) && (x.where === 'both' || x.where === S.where));
+  const src = fit.length >= 2 ? fit : (loose.length ? loose : list);
+  const fresh = src.filter(x => !used.includes(x.id));
+  const from = fresh.length ? fresh : src;
+  return from[Math.floor(Math.random() * from.length)];
+}
+
+const DAYS = ['SUN','MON','TUE','WED','THU','FRI','SAT'], MONS = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+const ymdOf = d => d.getFullYear()*10000 + (d.getMonth()+1)*100 + d.getDate();
+const nightOf = (d, label) => ({day:label || DAYS[d.getDay()], date:d.getDate(), mon:MONS[d.getMonth()], full:DAYS[d.getDay()], ymd:ymdOf(d)});
+function nights(){
+  const d = new Date(), out = [nightOf(d,'TONIGHT')];
+  for (let i = 1; i <= 7 && out.length < 4; i++) {
+    const n = new Date(d); n.setDate(d.getDate() + i);
+    if ([5,6,0].includes(n.getDay())) out.push(nightOf(n));
+  }
+  return out;
+}
+const cap = s => s.charAt(0) + s.slice(1).toLowerCase();
+const whenLabel = n => n.day === 'TONIGHT' ? 'Tonight' : cap(n.full) + ' ' + n.date + ' ' + cap(n.mon);
+const whenStamp = n => n.day === 'TONIGHT' ? 'TONIGHT' : n.full + ' ' + n.date + ' ' + n.mon;
+
+function times(list, where){
+  let t = where === 'in' ? 18*60 : 18*60 + 30;
+  return list.map(x => {
+    const h = Math.floor(t/60), m = t % 60, label = ((h-1)%12+1) + ':' + String(m).padStart(2,'0') + ' PM';
+    t += x.mins + (where === 'in' ? 10 : 15); t = Math.ceil(t/15)*15;
+    return label;
+  });
+}
+const schedule = () => times(S.spin.kept, S.where);
+
+function header(){
+  const steps = [['place','Place'],['order','Order'],['spin','Spin'],['sheet','Sheet'],['date','Date']];
+  if (S.view === 'invite') return `<header class="top"><button class="brand" data-act="make-own">Date-pon</button><span class="label">A DATE, SENT TO YOU</span></header>`;
+  const at = steps.findIndex(s => s[0] === S.view);
+  return `<header class="top"><button class="brand" data-act="go" data-v="${S.place ? 'order' : 'place'}">Date-pon</button>
+  <nav class="steps" aria-label="Steps">${steps.map((s,i)=>`<span class="${i===at?'on':''}">${s[1]}</span>`).join('')}</nav></header>`;
+}
+
+function placeList(){
+  const q = S.query.trim().toLowerCase();
+  const hits = (q ? PLACES.filter(p => (p[0]+' '+p[1]).toLowerCase().includes(q)) : PLACES.slice(0,4)).slice(0,5);
+  const bold = s => { if (!q) return esc(s); const i = s.toLowerCase().indexOf(q); return i < 0 ? esc(s) : esc(s.slice(0,i)) + '<u>' + esc(s.slice(i,i+q.length)) + '</u>' + esc(s.slice(i+q.length)); };
+  let html = hits.map((p,i) => { const sel = S.place && S.place.name === p[0] && S.place.area === p[1];
+    return `<button class="opt ${sel?'sel':''}" data-act="pick-place" data-i="${PLACES.indexOf(p)}"><b>${bold(p[0])}</b><small>${esc(p[1].toUpperCase())} · ${p[2].toUpperCase()}</small></button>`; }).join('');
+  if (q && !hits.some(p => p[0].toLowerCase() === q)) html += `<button class="opt ${S.place && S.place.custom && S.place.name.toLowerCase()===q ? 'sel':''}" data-act="pick-custom"><b>Use “${esc(S.query.trim())}”</b><small>TYPE YOUR OWN SPOT</small></button>`;
+  return html;
+}
+
+function viewPlace(){
+  return `<div class="stack">
+  <div><div class="label">STEP 1 · WHERE</div><h1 style="margin-top:6px">Where do you two usually wander?</h1>
+  <p class="sub">A neighborhood or town is plenty. Date-pon never asks for your exact location.</p></div>
+  <div class="stack" style="gap:8px"><label class="label" for="place-q">NEIGHBORHOOD OR TOWN</label>
+  <div class="field"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+  <input id="place-q" autocomplete="off" placeholder="Try “Alberta” or “Fitzroy”" value="${esc(S.query)}"></div>
+  <div class="list" id="place-list">${placeList()}</div></div>
+  <div class="stack" style="gap:8px"><div class="label">HOW FAR WILL YOU GO?</div>
+  <div class="chips">${Object.entries({walk:'WALKING',ride:'SHORT RIDE',trip:'DAY TRIP'}).map(([k,v])=>`<button class="chip round" aria-pressed="${S.dist===k}" data-act="set" data-k="dist" data-v="${k}">${v}</button>`).join('')}</div></div>
+  <button class="btn" data-act="go" data-v="order" ${S.place ? '' : 'disabled'}>${S.place ? 'Load up ' + esc(short(S.place)) : 'Pick a spot first'}</button>
+  </div>`;
+}
+
+function opt(key, val, text){ return `<button class="chip" aria-pressed="${S[key]===val}" data-act="set" data-k="${key}" data-v="${val}">${S[key]===val?'✓ ':''}${text}</button>`; }
+function viewOrder(){
+  return `<div class="stack">
+  <div class="row" style="justify-content:space-between;align-items:center"><button class="link" style="color:var(--ink);text-decoration:none" data-act="go" data-v="place">← ${esc(S.place ? S.place.name.toUpperCase() : 'PLACE')}</button><span class="label">No. 01 · DATE-PON</span></div>
+  <div class="card tilt form">
+    <div><h1>Tonight’s order form</h1><p class="sub">Fill it in together. It takes ten seconds.</p></div>
+    <div class="sec"><div class="label">A · SPEND</div><div class="grid3">${opt('spend',0,'FREE')}${opt('spend',1,'UNDER $50')}${opt('spend',2,'TREAT US')}</div></div>
+    <div class="sec"><div class="label">B · ENERGY</div><div class="grid3">${opt('energy','sl','SLEEPY')}${opt('energy','ch','CHATTY')}${opt('energy','zo','ZOOMIES')}</div></div>
+    <div class="sec"><div class="label">C · WHERE</div><div class="grid2">${opt('where','out','OUT NEARBY')}${opt('where','in','STAY IN')}</div></div>
+    <div class="sec"><div class="label">D · PLEASE SKIP</div>
+    <label class="check"><input type="checkbox" id="skip-done" ${S.skipDone?'checked':''}>Ideas we’ve already stuck on a sheet${S.history.length ? ' (' + S.history.length + ')' : ''}</label></div>
+  </div>
+  <div class="note"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--stamp)"><path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>Ideas within ${DIST[S.dist]} of ${esc(short(S.place))}</div>
+  <button class="btn" data-act="load">Load the machine</button></div>`;
+}
+
+const CAPS = [[30,120,'#3E46A0',-20],[78,150,'#A9AEDD',30],[128,126,'#C9C4E4',-60],[166,160,'#3E46A0',80],[44,168,'#C9C4E4',140],[100,94,'#A9AEDD',10],[120,180,'#3E46A0',-110],[150,84,'#C9C4E4',45]];
+function viewSpin(){
+  const sp = S.spin, done = sp.step >= 3, k = KINDS[Math.min(sp.step,2)];
+  const left = Math.max(3, CAPS.length - sp.turns);
+  const hint = done ? 'MACHINE’S DONE FOR TONIGHT' : sp.phase === 'dropped' ? 'TAP THE CAPSULE TO OPEN IT' : 'TURN THE CRANK · TURN ' + (sp.step+1) + ' OF 3';
+  const machine = `<div class="machine">
+    <div class="globe">${CAPS.slice(0,left).map(c=>`<i style="left:${c[0]}px;top:${c[1]}px;--c:${c[2]};transform:rotate(${c[3]}deg)"></i>`).join('')}<div class="gloss"></div></div>
+    <div class="neck"></div>
+    <div class="body"><div class="plate"><b>Date-pon</b><span>1 TURN · 1 STICKER</span></div>
+      <div class="chute">${sp.phase==='dropped' ? `<div class="drop"><button class="cap wob" style="--c:${k.cap}" data-act="open" aria-label="Open the capsule"></button></div>` : ''}</div>
+      <button class="crank" data-act="turn" aria-label="Turn the crank" ${sp.phase!=='idle'||done?'disabled':''}><div class="arm" style="--deg:${sp.turns*180}deg;transform:rotate(${sp.turns*180}deg)"></div></button>
+    </div><div class="base"></div></div>`;
+  const tray = KINDS.map((kk,i) => { const x = sp.kept[i];
+    return x ? `<div class="slot full">${sticker(kk.key,50,sp.anim===i?'stick':'')}<b>${esc(x.short)}</b></div>` : `<div class="slot empty"><span class="label">${kk.label}</span><span class="q">?</span></div>`; }).join('');
+  const togo = 3 - sp.step;
+  return `<div class="split">
+  <div class="stack"><div class="row" style="justify-content:space-between;align-items:center"><button class="link" style="color:var(--ink);text-decoration:none" data-act="go" data-v="order">← FORM</button><button class="link" data-act="restart">start over</button></div>
+  <div><h1>Three turns, one date</h1><p class="sub">Take turns on the crank. Each capsule holds one sticker.</p></div>${machine}</div>
+  <div class="spin" style="padding-top:8px"><div class="hint" aria-live="polite">${hint}</div>
+  <div class="tray">${tray}</div>
+  ${done ? `<button class="btn" data-act="go" data-v="sheet">See our sticker sheet</button>` : `<div class="btn2" style="border-style:dashed;line-height:53px">${togo} STICKER${togo>1?'S':''} TO GO</div>`}
+  <p class="note" style="margin:0">One respin per turn if a sticker isn’t you.</p></div>
+  </div>${sp.phase === 'open' ? viewOpen() : ''}`;
+}
+
+function viewOpen(){
+  const sp = S.spin, k = KINDS[sp.step], x = sp.cur[sp.step];
+  return `<div class="open fade" role="dialog" aria-modal="true" aria-label="Opened capsule"><div class="inner">
+    <div class="label">TURN ${sp.step+1} OF 3 · ${k.label}</div>
+    <div class="burst"><div class="half t" style="--c:${k.cap}"></div><div class="half b"></div>
+    <div class="stk big ${k.key} pop">${icon(k.key,64,1.6)}<div class="k">${k.label}</div><div class="n">${esc(x.short)}</div></div></div>
+    <div class="card detail"><b>${esc(x.title)}</b><span>${money(x.cost)} · ${hrs(x.mins)} · ${S.where==='in' ? 'at home' : 'near ' + esc(short(S.place))}</span></div>
+    <button class="btn" data-act="keep" id="keep-btn">Stick it on our sheet</button>
+    ${sp.respun[sp.step] ? `<div class="status" style="color:var(--muted)">NO RESPINS LEFT ON THIS ONE</div>` : `<button class="btn2" data-act="respin">PUT IT BACK · 1 RESPIN</button>`}
+  </div></div>`;
+}
+
+function viewSheet(){
+  const sp = S.spin, N = nights(), n = N[Math.min(S.night, N.length-1)], times = schedule();
+  const cost = sp.kept.reduce((a,x)=>a+x.cost,0), mins = sp.kept.reduce((a,x)=>a+x.mins,0);
+  const rows = sp.kept.map((x,i)=>`<div class="srow">${sticker(x.k,72)}<div><div class="label" style="font-size:11px">${KINDS[i].label} · ${times[i]}</div><b>${esc(x.title)}</b><span>${money(x.cost)} · ${hrs(x.mins)}</span></div></div>`).join('');
+  return `<div class="split">
+  <div class="stack"><div class="row" style="justify-content:space-between;align-items:center"><button class="link" style="color:var(--ink);text-decoration:none" data-act="go" data-v="spin">← MACHINE</button><span class="label">SHEET No. ${Math.max(1, Math.ceil(S.history.length/3))}</span></div>
+  <div class="card sheet tilt"><div class="sheethead"><b>Our night</b><span class="label" style="font-size:11px">DATE-PON · ${esc(short(S.place).toUpperCase())}</span></div>
+  ${rows}<div class="total"><span>${cost ? '~$' + cost : 'FREE'} · ABOUT ${hrs(mins).toUpperCase()}</span><span style="color:var(--stamp)">${S.where==='in'?'STAYING IN':DIST[S.dist].toUpperCase()}</span></div>
+  <div class="stamp" aria-hidden="true">${n.day==='TONIGHT'?'TONIGHT':n.full}<b>${n.date}</b>${n.mon}</div></div>
+  <p class="note" style="margin:0">Spots are described, not named. Pick a favorite nearby when you head out.</p></div>
+  <div class="stack" style="padding-top:8px"><div class="label">STAMP A NIGHT</div>
+  <div class="nights">${N.map((d,i)=>`<button class="chip" aria-pressed="${S.night===i}" data-act="night" data-i="${i}">${d.day}<b>${d.date}</b></button>`).join('')}</div>
+  <div class="row"><button class="btn2" data-act="again">SPIN AGAIN</button><button class="btn" data-act="go" data-v="date">Make it a date</button></div></div>
+  </div>`;
+}
+
+/* ---------- sharing: plan codes, postcard image, invite view ---------- */
+const ARTIFACT_URL = 'https://claude.ai/artifact/T5GzT5VKwiFYQaq4qyJKxf';
+const shareBase = () => window.claude ? ARTIFACT_URL : location.origin + location.pathname;
+const slug = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+const ideaAt = (k, i) => { const x = IDEAS[k][i]; return x && {id:k+i, k, short:x[0], title:x[1], cost:x[2], mins:x[3], tier:x[4], en:x[5], where:x[6]}; };
+
+function currentPlan(){
+  const N = nights(), n = N[Math.min(S.night, N.length-1)];
+  return {items:S.spin.kept, where:S.where, placeName:short(S.place), night:n, to:S.to.trim()};
+}
+function encode(p){
+  const ideas = p.items.map(x => (+x.id.slice(x.k.length)).toString(36)).join('');
+  const pi = S.place && !S.place.custom ? PLACES.findIndex(q => q[0] === S.place.name && q[1] === S.place.area) : -1;
+  const place = pi >= 0 ? 'p' + pi : 'x' + slug(p.placeName).slice(0,24);
+  const to = slug(p.to).slice(0,20);
+  return `date-${ideas}-${p.night.ymd}-${p.where === 'in' ? 'i' : 'o'}-${place}${to ? '-' + to : ''}`;
+}
+function decode(hash){
+  const m = /^#?(date-([0-9a-z]{3})-(\d{8})-([oi])-(p\d{1,3}|x[a-z0-9]{0,24})(?:-([a-z0-9]{1,20}))?)$/.exec(hash || '');
+  if (!m) return null;
+  const items = KINDS.map((k,i) => ideaAt(k.key, parseInt(m[2][i], 36)));
+  if (items.some(x => !x)) return null;
+  const y = +m[3].slice(0,4), mo = +m[3].slice(4,6) - 1, d = +m[3].slice(6,8), dt = new Date(y, mo, d);
+  if (isNaN(dt) || dt.getMonth() !== mo) return null;
+  const night = nightOf(dt, ymdOf(dt) === ymdOf(new Date()) ? 'TONIGHT' : '');
+  let placeName = 'nearby';
+  if (m[5][0] === 'p') { const q = PLACES[+m[5].slice(1)]; if (q) placeName = short({name:q[0]}); }
+  else if (m[5].length > 1) placeName = cap(m[5].slice(1));
+  return {code:m[1], items, where:m[4] === 'i' ? 'in' : 'out', placeName, night, to:m[6] ? cap(m[6]) : ''};
+}
+function planText(p){
+  const t = times(p.items, p.where);
+  return `Date-pon · ${whenLabel(p.night)}${p.where === 'in' ? ' · staying in' : ' · near ' + p.placeName}\n`
+    + p.items.map((x,i) => `${t[i]}  ${KINDS[i].label.padEnd(5)}  ${x.title}`).join('\n') + (p.to ? `\nFor ${p.to}` : '');
+}
+
+/* postcard image, drawn on canvas so it can be shared as a PNG */
+function shapePath(g, k, x, y, s){
+  g.beginPath();
+  if (k === 'eat') { g.arc(x+s/2, y+s/2, s/2, 0, Math.PI*2); return; }
+  const r = s * .28;
+  if (k === 'do') { g.moveTo(x+r,y); g.arcTo(x+s,y,x+s,y+s,r); g.arcTo(x+s,y+s,x,y+s,r); g.arcTo(x,y+s,x,y,r); g.arcTo(x,y,x+s,y,r); g.closePath(); return; }
+  g.moveTo(x, y+s/2); g.arc(x+s/2, y+s/2, s/2, Math.PI, 0); g.lineTo(x+s, y+s-r); g.arcTo(x+s,y+s,x+s-r,y+s,r); g.lineTo(x+r,y+s); g.arcTo(x,y+s,x,y+s-r,r); g.closePath();
+}
+function drawSticker(g, k, cx, cy, s, rot){
+  g.save(); g.translate(cx, cy); g.rotate(rot*Math.PI/180);
+  const b = s * .06;
+  g.shadowColor = 'rgba(28,27,34,0.22)'; g.shadowBlur = s*.1; g.shadowOffsetY = s*.03;
+  g.fillStyle = '#FFFFFF'; shapePath(g, k, -s/2-b, -s/2-b, s+2*b); g.fill();
+  g.shadowColor = 'transparent';
+  g.fillStyle = {eat:'#C9C4E4', do:'#3E46A0', sweet:'#A9AEDD'}[k]; shapePath(g, k, -s/2, -s/2, s); g.fill();
+  const is = s * .46; g.translate(-is/2, -is/2); g.scale(is/24, is/24);
+  g.lineWidth = 1.8; g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = k === 'do' ? '#FBFAFE' : '#1C1B22';
+  g.stroke(new Path2D(KINDS.find(x => x.key === k).icon));
+  g.restore();
+}
+function wrap(g, text, maxW){
+  const out = []; let line = '';
+  for (const w of text.split(' ')) { const t = line ? line + ' ' + w : w; if (g.measureText(t).width > maxW && line) { out.push(line); line = w; } else line = t; }
+  if (line) out.push(line);
+  return out;
+}
+function perfRect(g, x, y, w, h, r, step){
+  g.beginPath(); g.moveTo(x, y);
+  for (let c = x + step/2; c < x + w; c += step) { g.lineTo(c - r, y); g.arc(c, y, r, Math.PI, 0, true); }
+  g.lineTo(x + w, y);
+  for (let c = y + step/2; c < y + h; c += step) { g.lineTo(x + w, c - r); g.arc(x + w, c, r, -Math.PI/2, Math.PI/2, true); }
+  g.lineTo(x + w, y + h);
+  for (let c = x + w - step/2; c > x; c -= step) { g.lineTo(c + r, y + h); g.arc(c, y + h, r, 0, Math.PI, true); }
+  g.lineTo(x, y + h);
+  for (let c = y + h - step/2; c > y; c -= step) { g.lineTo(x, c + r); g.arc(x, c, r, Math.PI/2, -Math.PI/2, true); }
+  g.closePath();
+}
+const CARD_W = 920, CARD_H = 610;
+function cardBase(g, cx, cy, rot){
+  g.save(); g.translate(cx, cy); g.rotate(rot*Math.PI/180); g.translate(-CARD_W/2, -CARD_H/2);
+  g.shadowColor = 'rgba(28,27,34,0.18)'; g.shadowBlur = 34; g.shadowOffsetY = 14;
+  g.fillStyle = '#FBFAFE'; g.fillRect(0, 0, CARD_W, CARD_H); g.shadowColor = 'transparent';
+}
+function drawBack(g, p, cx, cy, rot){
+  cardBase(g, cx, cy, rot);
+  const INK = '#1C1B22', STAMP = '#3E46A0', RULE = '#C4BEDF', t = times(p.items, p.where);
+  g.fillStyle = INK; g.font = '500 26px "DM Mono", monospace'; g.textAlign = 'center';
+  g.fillText('P O S T   C A R D', CARD_W/2, 66); g.textAlign = 'left';
+  g.strokeStyle = RULE; g.lineWidth = 2; g.beginPath(); g.moveTo(470, 110); g.lineTo(470, CARD_H - 50); g.stroke();
+  // message side, handwritten
+  g.fillStyle = INK; g.font = '500 54px Caveat, cursive'; g.fillText(`Hey ${p.to || 'you'},`, 46, 160);
+  g.font = '500 42px Caveat, cursive';
+  g.fillText(p.night.day === 'TONIGHT' ? 'tonight we’re doing:' : `${cap(p.night.full)} we’re doing:`, 52, 226);
+  p.items.forEach((it, i) => {
+    const y = 300 + i*68;
+    drawSticker(g, it.k, 84, y - 13, 54, [-8, 6, -4][i]);
+    g.fillStyle = INK; let fs = 42; g.font = `500 ${fs}px Caveat, cursive`;
+    const line = `${t[i].replace(' PM', '')} · ${it.short.toLowerCase()}`;
+    while (g.measureText(line).width > 320 && fs > 30) { fs -= 2; g.font = `500 ${fs}px Caveat, cursive`; }
+    g.fillText(line, 128, y);
+  });
+  g.font = '500 48px Caveat, cursive'; g.fillText('see you there x', 52, 300 + 2*68 + 66);
+  const cost = p.items.reduce((a,x) => a + x.cost, 0), mins = p.items.reduce((a,x) => a + x.mins, 0);
+  g.fillStyle = '#4A4858'; g.font = '400 20px "DM Mono", monospace';
+  g.fillText(`${cost ? '~$' + cost : 'FREE'} · ABOUT ${hrs(mins).toUpperCase()}`, 52, CARD_H - 50);
+  // postage stamp
+  const sx = 750, sy = 36, sw = 130, sh = 158;
+  g.save(); g.shadowColor = 'rgba(28,27,34,0.2)'; g.shadowBlur = 8; g.shadowOffsetY = 3;
+  g.fillStyle = '#FFFFFF'; perfRect(g, sx, sy, sw, sh, 5, 14); g.fill(); g.restore();
+  g.fillStyle = '#C9C4E4'; g.fillRect(sx + 12, sy + 12, sw - 24, sh - 24);
+  g.save(); g.translate(sx + sw/2, sy + 66); g.rotate(-0.4);
+  g.fillStyle = STAMP; g.beginPath(); g.arc(0, 0, 30, Math.PI, 0); g.fill();
+  g.fillStyle = '#FBFAFE'; g.beginPath(); g.arc(0, 0, 30, 0, Math.PI); g.fill();
+  g.strokeStyle = STAMP; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, 30, 0, Math.PI*2); g.stroke(); g.restore();
+  g.fillStyle = INK; g.font = '500 14px "DM Mono", monospace'; g.textAlign = 'center';
+  g.fillText('DATE-PON', sx + sw/2, sy + sh - 26); g.textAlign = 'left';
+  // postmark and cancellation waves
+  g.save(); g.globalAlpha = .82; g.strokeStyle = STAMP; g.fillStyle = STAMP;
+  const px = 700, py = 196;
+  g.lineWidth = 4; g.beginPath(); g.arc(px, py, 66, 0, Math.PI*2); g.stroke();
+  g.lineWidth = 1.5; g.beginPath(); g.arc(px, py, 56, 0, Math.PI*2); g.stroke();
+  g.textAlign = 'center'; g.font = '500 15px "DM Mono", monospace'; g.fillText('DATE-PON', px, py - 26);
+  g.font = '500 32px "DM Mono", monospace'; g.fillText(p.night.date + ' ' + p.night.mon, px, py + 10);
+  g.font = '500 15px "DM Mono", monospace'; g.fillText(String(p.night.ymd).slice(0,4), px, py + 36); g.textAlign = 'left';
+  g.lineWidth = 3;
+  for (let k = 0; k < 3; k++) { const y0 = py - 6 + k*20; g.beginPath(); for (let x = px + 74; x <= 900; x += 6) { const y = y0 + Math.sin((x - px)/16)*6; x === px + 74 ? g.moveTo(x, y) : g.lineTo(x, y); } g.stroke(); }
+  g.restore();
+  // address lines
+  g.strokeStyle = RULE; g.lineWidth = 2;
+  [340, 425, 510].forEach(y => { g.beginPath(); g.moveTo(510, y); g.lineTo(880, y); g.stroke(); });
+  g.fillStyle = STAMP; g.font = '500 20px "DM Mono", monospace'; g.fillText('TO', 510, 300);
+  g.fillStyle = INK; g.font = '500 58px Caveat, cursive'; g.fillText(p.to || 'you', 556, 330);
+  g.font = '500 42px Caveat, cursive';
+  g.fillText(p.where === 'in' ? 'at home' : 'near ' + p.placeName, 520, 414);
+  g.fillText(`${whenLabel(p.night)}, ${t[0].toLowerCase()}`, 520, 499);
+  g.restore();
+}
+async function drawCard(p, fmt){
+  await Promise.all(['400 96px "Young Serif"','500 28px "DM Mono"','400 24px "DM Mono"','700 34px "Hanken Grotesk"','500 58px "Caveat"'].map(f => document.fonts.load(f).catch(() => null)));
+  const story = fmt === 'story', W = 1080, H = story ? 1920 : 1350;
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  g.fillStyle = '#E7E3F4'; g.fillRect(0, 0, W, H);
+  const top = story ? 520 : 200, cardY = story ? 1060 : 770;
+  g.fillStyle = '#3E46A0'; g.font = '500 30px "DM Mono", monospace'; g.fillText('DATE-PON · ' + whenStamp(p.night), 84, top);
+  g.fillStyle = '#1C1B22'; g.font = '400 112px "Young Serif", Georgia, serif'; g.fillText('It’s a date.', 80, top + 140);
+  drawBack(g, p, 540, cardY, -1.5);
+  g.fillStyle = '#4A4858'; g.font = '400 24px "DM Mono", monospace'; g.textAlign = 'center'; g.fillText('MADE ON DATE-PON', W/2, H - (story ? 110 : 70)); g.textAlign = 'left';
+  const nc = document.createElement('canvas'); nc.width = nc.height = 160; const ng = nc.getContext('2d'), id = ng.createImageData(160, 160);
+  for (let i = 0; i < id.data.length; i += 4) { const v = Math.random()*255|0; id.data[i] = v*.9; id.data[i+1] = v*.88; id.data[i+2] = v; id.data[i+3] = 22; }
+  ng.putImageData(id, 0, 0); g.globalCompositeOperation = 'multiply'; g.fillStyle = g.createPattern(nc, 'repeat'); g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over';
+  return c;
+}
+
+let DL = null;
+if (window.claude?.use) window.claude.use('downloads').then(x => { DL = x; }).catch(() => {});
+const cardState = {key:'', blob:null, dataUrl:''};
+let cardTimer = null;
+function attachCard(){
+  const img = document.getElementById('card-img'), wait = document.getElementById('card-wait');
+  if (img && cardState.dataUrl) { img.src = cardState.dataUrl; img.hidden = false; if (wait) wait.hidden = true; }
+}
+async function refreshCard(){
+  if (S.view !== 'date') return;
+  const p = currentPlan(), key = encode(p) + '|' + S.fmt + '|' + p.to;
+  if (key === cardState.key) { attachCard(); return; }
+  cardState.key = key; cardState.blob = null; cardState.dataUrl = '';
+  const c = await drawCard(p, S.fmt);
+  if (cardState.key !== key) return;
+  cardState.dataUrl = c.toDataURL('image/png');
+  c.toBlob(b => { if (cardState.key === key) cardState.blob = b; }, 'image/png');
+  attachCard();
+}
+function setStatus(t){ S.copied = t; const el = document.getElementById('status'); if (el) el.textContent = t; }
+function copyText(t, ok){
+  Promise.resolve().then(() => navigator.clipboard.writeText(t)).then(() => setStatus(ok), () => setStatus('COULDN’T COPY. SELECT THE TEXT ABOVE INSTEAD.'));
+}
+async function shareCard(){
+  const p = currentPlan(), url = shareBase() + '#' + encode(p);
+  const fname = `date-pon-${p.night.full.toLowerCase()}-${p.night.date}-${p.night.mon.toLowerCase()}${S.fmt === 'story' ? '-story' : ''}.png`;
+  if (!cardState.blob) { setStatus('STILL PRINTING THE POSTCARD. TRY AGAIN IN A SECOND.'); return; }
+  if (DL) {
+    try { await DL.save({filename:fname, data:cardState.blob}); setStatus('POSTCARD READY. SEND IT WITH THE INVITE LINK.'); }
+    catch (e) { setStatus(e && e.code === 'declined' ? 'NO WORRIES, NOTHING SAVED.' : e && e.code === 'rate_limited' ? 'ONE MOMENT, THEN TRY AGAIN.' : 'COULDN’T SAVE THE POSTCARD HERE.'); }
+    return;
+  }
+  const file = new File([cardState.blob], fname, {type:'image/png'});
+  if (navigator.canShare && navigator.canShare({files:[file]})) {
+    try { await navigator.share({files:[file], title:'Date-pon', text:planText(p) + '\n' + url}); setStatus('SHARED.'); }
+    catch (e) { if (e.name !== 'AbortError') setStatus('COULDN’T OPEN SHARING. DOWNLOADING INSTEAD.'); else return; }
+    if (S.copied === 'SHARED.') return;
+  }
+  const a = document.createElement('a'); a.href = cardState.dataUrl; a.download = fname; document.body.appendChild(a); a.click(); a.remove();
+  setStatus('POSTCARD DOWNLOADED.');
+}
+async function shareLink(){
+  const p = currentPlan(), url = shareBase() + '#' + encode(p), text = planText(p);
+  if (!window.claude && navigator.share) {
+    try { await navigator.share({title:'Date-pon', text, url}); setStatus('SHARED.'); return; } catch (e) { if (e.name === 'AbortError') return; }
+  }
+  copyText(text + '\n' + url, 'INVITE LINK COPIED. PASTE IT INTO YOUR CHAT.');
+}
+
+function viewDate(){
+  const p = currentPlan(), code = encode(p), native = !window.claude && !!navigator.share;
+  return `<div class="split">
+  <div class="stack"><div class="row" style="justify-content:space-between;align-items:center"><button class="link" style="color:var(--ink);text-decoration:none" data-act="go" data-v="sheet">← SHEET</button><span class="label">${whenStamp(p.night)}</span></div>
+  <h1 style="font-size:40px">It’s a date.</h1>
+  <div class="stack" style="gap:8px"><label class="label" for="to-name">WHO’S IT FOR?</label>
+  <div class="field"><input id="to-name" placeholder="Their name" value="${esc(S.to)}" autocomplete="off" maxlength="20"></div></div>
+  <div class="chips" role="group" aria-label="Postcard size"><button class="chip round" aria-pressed="${S.fmt!=='story'}" data-act="fmt" data-v="portrait">PORTRAIT</button><button class="chip round" aria-pressed="${S.fmt==='story'}" data-act="fmt" data-v="story">STORY</button></div>
+  <div class="cardbox ${S.fmt==='story'?'story':''}"><img id="card-img" alt="Postcard for ${esc(p.to || 'your date')}: ${esc(p.items.map(x=>x.short).join(', '))}, ${esc(whenLabel(p.night))}" hidden><div class="cardwait" id="card-wait">PRINTING YOUR POSTCARD…</div></div></div>
+  <div class="stack" style="padding-top:8px"><div class="label">SEND IT</div>
+  <button class="btn" data-act="share">Share the postcard</button>
+  <div class="row"><button class="btn2" data-act="link">${native ? 'SHARE' : 'COPY'} INVITE LINK</button><button class="btn2" data-act="copy">COPY THE PLAN</button></div>
+  <div class="status" id="status" aria-live="polite">${esc(S.copied)}</div>
+  <pre class="card plan" id="plan">${esc(planText(p))}</pre>
+  <p class="note" style="margin:0;display:block">The invite link opens a postcard ${esc(p.to || 'they')} can stamp. <a href="#${code}" id="preview-link" class="link" style="padding:0">See what ${esc(p.to || 'they')} will see</a></p>
+  <div class="row"><button class="btn2" data-act="again">ANOTHER NIGHT</button><button class="btn2" data-act="go" data-v="place">CHANGE PLACE</button></div></div>
+  </div>`;
+}
+
+const stampKey = code => 'datepon-stamp-' + code;
+const getStamp = code => { try { return localStorage.getItem(stampKey(code)); } catch (e) { return S.stamps?.[code] || null; } };
+const putStamp = (code, v) => { S.stamps = Object.assign({}, S.stamps, {[code]: v}); try { v ? localStorage.setItem(stampKey(code), v) : localStorage.removeItem(stampKey(code)); } catch (e) {} };
+function replyText(p, yes){
+  const t = times(p.items, p.where), url = shareBase() + '#' + p.code;
+  return yes ? `Stamped! I’m in for ${whenLabel(p.night).toLowerCase() === 'tonight' ? 'tonight' : whenLabel(p.night)}. See you at ${t[0]}.\n${url}` : `Love this plan. Could we do it another night?\n${url}`;
+}
+function viewInvite(){
+  const p = S.invite, stamped = !!(getStamp(p.code) || S.stamps?.[p.code]), t = times(p.items, p.where), fresh = S.justStamped;
+  const cost = p.items.reduce((a,x)=>a+x.cost,0), mins = p.items.reduce((a,x)=>a+x.mins,0);
+  const rows = p.items.map((x,i)=>`<div class="srow">${sticker(x.k,72)}<div><div class="label" style="font-size:11px">${KINDS[i].label} · ${t[i]}</div><b>${esc(x.title)}</b><span>${money(x.cost)} · ${hrs(x.mins)}</span></div></div>`).join('');
+  const mine = S.spin.kept.length === 3 && S.prevView === 'date';
+  return `<div class="split">
+  <div class="stack"><div class="row" style="justify-content:space-between;align-items:center">${mine ? `<button class="link" style="color:var(--ink);text-decoration:none" data-act="leave-invite">← BACK TO MY DATE</button><span class="label">PREVIEW</span>` : `<span class="label">SOMEONE SENT YOU A DATE</span>`}</div>
+  <div><div class="label">${p.to ? 'FOR ' + esc(p.to.toUpperCase()) : 'FOR YOU'}</div><h1 style="font-size:40px;margin-top:6px">You’re invited.</h1>
+  <p class="sub">${esc(whenLabel(p.night))} · ${p.where === 'in' ? 'staying in' : 'near ' + esc(p.placeName)}</p></div>
+  <div class="card sheet tilt"><div class="sheethead"><b>The plan</b><span class="label" style="font-size:11px">DATE-PON</span></div>
+  ${rows}<div class="total"><span>${cost ? '~$' + cost : 'FREE'} · ABOUT ${hrs(mins).toUpperCase()}</span><span style="color:var(--stamp)">${esc(whenStamp(p.night))}</span></div>
+  ${stamped ? `<div class="stamp ${fresh ? 'thunk' : ''}" aria-label="Stamped: I'm in">I’M<b>IN</b>${p.night.day === 'TONIGHT' ? 'TONIGHT' : p.night.full + ' ' + p.night.date}</div>` : `<div class="stamp empty" aria-hidden="true">STAMP<b>?</b>HERE</div>`}</div></div>
+  <div class="stack" style="padding-top:8px">
+  ${stamped ? `<div class="label">SEND THIS BACK</div><pre class="card plan">${esc(replyText(p, true))}</pre>
+    <button class="btn" data-act="reply" data-r="yes">Copy my reply</button><button class="link" data-act="unstamp" style="align-self:flex-start">take the stamp back</button>`
+  : `<button class="btn" data-act="stamp">Stamp it · I’m in</button><button class="btn2" data-act="reply" data-r="later">ASK FOR ANOTHER NIGHT</button>`}
+  <div class="status" id="status" aria-live="polite">${esc(S.copied)}</div>
+  <p class="note" style="margin:0">Your stamp stays on this device. Copy the reply to let them know.</p>
+  <button class="btn2" data-act="make-own">MAKE YOUR OWN DATE-PON</button></div>
+  </div>`;
+}
+function clearHash(){ try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { location.hash = ''; } }
+function route(){
+  const p = decode(location.hash);
+  if (p) { if (S.view !== 'invite') S.prevView = S.view; S.invite = p; S.view = 'invite'; S.copied = ''; S.justStamped = false; }
+  else if (S.view === 'invite') { S.view = S.prevView && S.prevView !== 'invite' ? S.prevView : (S.place ? 'order' : 'place'); S.copied = ''; }
+}
+
+const VIEWS = {place:viewPlace, order:viewOrder, spin:viewSpin, sheet:viewSheet, date:viewDate, invite:viewInvite};
+function render(){
+  if ((S.view === 'sheet' || S.view === 'date') && S.spin.kept.length < 3) S.view = 'spin';
+  if (S.view === 'invite' && !S.invite) S.view = 'place';
+  app.innerHTML = `<div class="wrap ${['spin','sheet','date','invite'].includes(S.view)?'wide':''}">${header()}${(VIEWS[S.view] || viewPlace)()}</div>`;
+  S.spin.anim = -1; S.justStamped = false;
+  if (S.spin.phase === 'open') document.getElementById('keep-btn')?.focus();
+  if (S.view === 'date') refreshCard();
+}
+
+app.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
+  const a = b.dataset.act, sp = S.spin;
+  if (a === 'go') { S.view = b.dataset.v; S.copied = ''; window.scrollTo(0,0); }
+  else if (a === 'set') { const v = b.dataset.v; S[b.dataset.k] = isNaN(+v) ? v : +v; persist(); }
+  else if (a === 'pick-place') { const p = PLACES[+b.dataset.i]; S.place = {name:p[0], area:p[1]}; S.query = p[0]; persist(); }
+  else if (a === 'pick-custom') { S.place = {name:S.query.trim(), area:'', custom:true}; persist(); }
+  else if (a === 'load') { S.spin = RESET_SPIN(); S.view = 'spin'; window.scrollTo(0,0); }
+  else if (a === 'restart' || a === 'again') { S.spin = RESET_SPIN(); S.copied = ''; S.view = a === 'again' ? 'order' : 'spin'; }
+  else if (a === 'turn' && sp.phase === 'idle' && sp.step < 3) { sp.cur[sp.step] = pool(sp.step); sp.turns++; sp.phase = 'dropped'; }
+  else if (a === 'open') { sp.phase = 'open'; }
+  else if (a === 'keep') { sp.anim = sp.step; sp.kept.push(sp.cur[sp.step]); S.history.push(sp.cur[sp.step].id); sp.step++; sp.phase = 'idle'; persist(); }
+  else if (a === 'respin' && !sp.respun[sp.step]) { sp.respun[sp.step] = true; sp.cur[sp.step] = pool(sp.step); sp.turns++; sp.phase = 'dropped'; }
+  else if (a === 'night') { S.night = +b.dataset.i; }
+  else if (a === 'fmt') { S.fmt = b.dataset.v; }
+  else if (a === 'copy') { copyText(planText(currentPlan()), 'PLAN COPIED. PASTE IT INTO YOUR CHAT.'); return; }
+  else if (a === 'link') { shareLink(); return; }
+  else if (a === 'share') { shareCard(); return; }
+  else if (a === 'stamp') { putStamp(S.invite.code, 'in'); S.justStamped = true; S.copied = ''; }
+  else if (a === 'unstamp') { putStamp(S.invite.code, null); S.copied = ''; }
+  else if (a === 'reply') { copyText(replyText(S.invite, b.dataset.r === 'yes'), 'REPLY COPIED. PASTE IT BACK TO THEM.'); return; }
+  else if (a === 'leave-invite') { clearHash(); route(); }
+  else if (a === 'make-own') { clearHash(); S.view = S.place ? 'order' : 'place'; S.invite = null; S.copied = ''; window.scrollTo(0,0); }
+  else return;
+  render();
+});
+app.addEventListener('input', e => {
+  if (e.target.id === 'place-q') { S.query = e.target.value; const l = document.getElementById('place-list'); if (l) l.innerHTML = placeList(); }
+  if (e.target.id === 'to-name') {
+    S.to = e.target.value.slice(0,20); persist();
+    const p = currentPlan(), pl = document.getElementById('plan'), lk = document.getElementById('preview-link');
+    if (pl) pl.textContent = planText(p);
+    if (lk) lk.href = '#' + encode(p);
+    clearTimeout(cardTimer); cardTimer = setTimeout(refreshCard, 300);
+  }
+});
+app.addEventListener('change', e => { if (e.target.id === 'skip-done') { S.skipDone = e.target.checked; persist(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && S.spin.phase === 'open') { S.spin.phase = 'dropped'; render(); } });
+window.addEventListener('hashchange', () => { route(); render(); window.scrollTo(0,0); });
+
+const start = () => { route(); render(); };
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start();
+}
+</script>
+<script>
+if ('serviceWorker' in navigator && location.protocol === 'https:' && !window.claude) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+</script>
+</body>
+</html>
